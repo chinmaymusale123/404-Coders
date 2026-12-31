@@ -187,6 +187,7 @@ To update the KNN terrain retrieval model:
 | `GET` | `/models` | List all registered model versions and dynamic features |
 | `GET` | `/models/{id}` | Get model version metadata and feature specifications |
 | `GET` | `/datasets` | Catalog of Earth and Mars terrain datasets |
+| `GET` | `/geophysics/sources` | Public field-data source catalogue, measured parameters, and comparison limits |
 | `POST` | `/analyses` | Submit a new analysis run (scales, K, model) |
 | `POST` | `/analyses/upload` | Upload an Earth DEM GeoTIFF for live inference |
 | `GET` | `/analyses/{run_id}` | Poll execution status of an analysis run |
@@ -216,3 +217,16 @@ Each Earth and Mars patch is characterized by 10 statistical and spatial feature
 ## 📜 Scientific Disclaimer
 
 Mars Analog Intelligence is designed for planetary geomorphology research and field analogue selection. **Similarity percentiles reflect relative proximity in a mathematical feature space**, not biological suitability, radiation safety, water presence, or rover trafficability.
+
+## Electromagnetic and electric-field context (Phase 1)
+
+The Field Context dashboard catalogs public observation products for environmental context. The 10-feature terrain KNN model is unchanged; field measurements are not inferred from elevation and are not included in its scores.
+
+| Body | Source / instrument | Candidate measurements | Public archive |
+|---|---|---|---|
+| Earth | NASA MMS FIELDS / FGM | Magnetic vector components and magnitude (nT) | [MMS public archive](https://cdaweb.gsfc.nasa.gov/pub/data/mms/) |
+| Earth | NASA MMS FIELDS / EDP | Electric-field components (mV/m) | [MMS public archive](https://cdaweb.gsfc.nasa.gov/pub/data/mms/) |
+| Mars | MAVEN MAG | Orbital magnetic-field vectors (nT) | [MAVEN MAG Level 2](https://lasp.colorado.edu/maven/sdc/public/data/sci/mag/l2/) |
+| Mars | MAVEN LPW / WE12 | Electric-field wave spectral power density (V²/m²/Hz) | [MAVEN LPW Level 2](https://lasp.colorado.edu/maven/sdc/public/data/sci/lpw/l2/) |
+
+These are spacecraft observations from different environments and mission geometries, not co-located measurements of Earth and Mars analog sites. Comparisons require compatible products, units, coordinate frames, observing regimes, and coverage. The repository currently contains no locally ingested field observations, so the dashboard shows source metadata only and reports no numerical results. No directly comparable surface electrostatic-potential data is currently identified. LPW wave spectral density is not static electrostatic potential, and MAVEN magnetic field is not a surface susceptibility measurement.

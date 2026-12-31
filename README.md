@@ -13,6 +13,7 @@ The repository includes a React and TypeScript dashboard, a FastAPI inference se
 - Upload an Earth GeoTIFF for live DEM analysis
 - Export completed analysis results as CSV or GeoJSON
 - View model performance and dataset methodology
+- Browse public electromagnetic and electric-field archives as separate environmental context
 
 ## Technology
 
@@ -114,6 +115,7 @@ The FastAPI service exposes the following main endpoints:
 | `GET` | `/api/v1/health` | Backend and model health |
 | `GET` | `/api/v1/models` | Available model versions |
 | `GET` | `/api/v1/datasets` | Earth and Mars dataset catalog |
+| `GET` | `/api/v1/geophysics/sources` | Public field-observation sources and comparison limits |
 | `POST` | `/api/v1/analyses` | Start an analysis |
 | `POST` | `/api/v1/analyses/upload` | Upload a GeoTIFF and score it |
 | `GET` | `/api/v1/analyses/{run_id}` | Read analysis status |
