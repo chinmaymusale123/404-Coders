@@ -12,6 +12,7 @@ import {
   Settings,
   Menu,
   X,
+  Magnet,
 } from 'lucide-react'
 
 interface NavItem {
@@ -28,6 +29,7 @@ const workspaceNav: NavItem[] = [
   { label: 'Model Performance', to: '/performance', icon: <Activity size={15} /> },
   { label: 'Methodology & Glossary', to: '/methodology', icon: <BookOpen size={15} /> },
   { label: 'Datasets', to: '/datasets', icon: <Database size={15} /> },
+  { label: 'Field Context', to: '/geophysics', icon: <Magnet size={15} /> },
   { label: 'Model Catalogue', to: '/models', icon: <Cpu size={15} /> },
 ]
 
@@ -127,6 +129,7 @@ function useBreadcrumbs() {
     performance: 'Model Performance',
     methodology: 'Methodology & Glossary',
     datasets: 'Datasets',
+    geophysics: 'Field Context',
     models: 'Model Catalogue',
     preview: 'Preview',
     processing: 'Processing',

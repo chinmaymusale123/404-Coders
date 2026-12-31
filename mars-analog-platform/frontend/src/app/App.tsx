@@ -13,6 +13,7 @@ const ModelPerformancePage = lazy(() => import('../features/model-performance/Mo
 const MethodologyPage = lazy(() => import('../features/methodology/MethodologyPage'))
 const DatasetsPage = lazy(() => import('../features/methodology/DatasetsPage'))
 const ModelCataloguePage = lazy(() => import('../features/methodology/ModelCataloguePage'))
+const GeophysicsPage = lazy(() => import('../features/geophysics/GeophysicsPage'))
 
 function PageFallback() {
   return (
@@ -38,6 +39,7 @@ export default function App() {
           <Route path="/performance" element={<ModelPerformancePage />} />
           <Route path="/methodology" element={<MethodologyPage />} />
           <Route path="/datasets" element={<DatasetsPage />} />
+          <Route path="/geophysics" element={<GeophysicsPage />} />
           <Route path="/models" element={<ModelCataloguePage />} />
           <Route path="/preview/*" element={<Navigate to="/analyze" replace />} />
           <Route path="*" element={<Navigate to="/analyze" replace />} />

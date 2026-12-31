@@ -76,3 +76,54 @@ export interface HealthStatus {
   model: string
   model_version: string
 }
+
+export interface GeophysicalSource {
+  source_id: string
+  planet: 'Earth' | 'Mars'
+  modality: 'magnetic' | 'electric'
+  dataset: string
+  instrument: string
+  data_product: string
+  measured_parameters: string[]
+  units: string[]
+  archive_url: string
+  data_status: 'archive_available' | 'sample_loaded'
+  comparison_note: string
+}
+
+export interface GeophysicalMeasurement {
+  measurement_id: string
+  source_id: string
+  planet: 'Earth' | 'Mars'
+  modality: 'magnetic' | 'electric'
+  measurement: string
+  measurement_basis: 'direct_measurement' | 'derived_attribute'
+  source_parameters: string[]
+  derivation: string
+  units: string
+  data_product: string
+  product_file: string
+  product_url: string
+  interval_start: string
+  interval_end: string
+  coordinate_frame: string | null
+  aggregation: string
+  quality_filter: string
+  sample_count: number
+  summary: {
+    mean: number
+    median: number
+    minimum: number
+    maximum: number
+    sample_count: number
+  }
+  hourly_averages: Array<{
+    hour_utc: string
+    value: number
+    sample_count: number
+  }>
+  checksum_algorithm: 'MD5' | 'SHA-256'
+  checksum_origin: 'PDS label' | 'computed locally'
+  source_checksum: string
+  interpretation_note: string
+}

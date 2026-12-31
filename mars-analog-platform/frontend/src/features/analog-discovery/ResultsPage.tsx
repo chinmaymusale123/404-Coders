@@ -1,6 +1,6 @@
 import { useState, useMemo } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { Loader2, Download, ArrowRight } from 'lucide-react';
+import { Loader2, Download, ArrowRight, Magnet } from 'lucide-react';
 import PageHeader from '../../components/ui/PageHeader';
 import StatusBadge from '../../components/ui/StatusBadge';
 import { useAnalysisResults } from '../../lib/api/hooks';
@@ -155,6 +155,22 @@ export function ResultsPage() {
   return (
     <div className="max-w-6xl mx-auto px-4 py-8 space-y-6 font-mono">
       <PageHeader eyebrow="ANALYSIS COMPLETE" title="Terrain Analog Ranking" />
+
+      <div className="flex flex-wrap items-center justify-between gap-3 border-2 border-[#0D0D0D] bg-[#FFFFFF] p-4 shadow-[3px_3px_0_#0D0D0D]">
+        <div className="flex items-start gap-3">
+          <Magnet size={16} className="mt-0.5 shrink-0 text-[#2563EB]" />
+          <p className="max-w-3xl text-xs leading-relaxed text-[#4B5563]">
+            Environmental field sources are separate from this terrain score. No field observations are
+            currently ingested, so this run has no electromagnetic or electric-field result.
+          </p>
+        </div>
+        <button
+          onClick={() => navigate('/geophysics')}
+          className="text-xs font-bold uppercase tracking-wide text-[#2563EB] hover:underline"
+        >
+          View field sources <ArrowRight size={12} className="inline" />
+        </button>
+      </div>
 
       {/* ── Dev state switcher ─────────────────────────────────────────── */}
       <div className="flex gap-2 text-xs">

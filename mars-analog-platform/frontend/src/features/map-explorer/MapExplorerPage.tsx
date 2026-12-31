@@ -1,3 +1,4 @@
+import { kazakhstan } from './kazakhstan'
 import { useState } from 'react'
 import { MapContainer, TileLayer, ImageOverlay, CircleMarker, Rectangle, Popup } from 'react-leaflet'
 import 'leaflet/dist/leaflet.css'
@@ -120,7 +121,18 @@ const MARS_REGIONS: MarsRegionData[] = [
   },
 ]
 
+// Field-study ideas are independent of the elevation-based ranking.
+const fieldNotes: Record<string, string> = {
+  'Bokty Mountain': 'Use the isolated mountain as a landmark for rover navigation. Check local obstacles with finer imagery.',
+  Kyzylkup: 'The layered hills could support astronaut training in tracing rock layers. Elevation alone cannot identify minerals.',
+  Torysh: 'The spherical rocks offer a target for rover obstacle detection. Individual rocks are too small for this grid.',
+  'Sor Tuzbair': 'The salt flat could support landing-camera tests over low-contrast ground. The model cannot assess crust strength.',
+  'Charyn Canyon': 'Canyon walls could help crews practice route planning with blocked sightlines. The match does not imply the same erosion history.',
+  Bozzhyra: 'The cliffs could help test how mapping software flags steep edges. A coarse grid can smooth over abrupt drops.',
+}
+
 export function MapExplorerPage() {
+  const [site, setSite] = useState<number | null>(null)
   const [viewMode, setViewMode] = useState<'both' | 'earth' | 'mars'>('both')
   const [scoreThreshold, setScoreThreshold] = useState<number>(50)
   const [showHillshades, setShowHillshades] = useState<boolean>(true)
@@ -130,6 +142,7 @@ export function MapExplorerPage() {
   const filteredEarth = EARTH_CANDIDATES.filter((c) => c.score >= scoreThreshold)
   const marsTileUrl = (import.meta as any).env?.VITE_MARS_TILE_URL || null
 
+  const focus = kazakhstan[site ?? 0]
   return (
     <div className="max-w-7xl mx-auto space-y-6 font-mono">
       <PageHeader
@@ -238,8 +251,9 @@ export function MapExplorerPage() {
 
             <div className="flex-1 relative z-0">
               <MapContainer
-                center={[35, 10]}
-                zoom={2}
+                key={site ?? 'world'}
+                center={site === null ? [35, 10] : [kazakhstan[site].lat, kazakhstan[site].lon]}
+                zoom={site === null ? 2 : 9}
                 minZoom={1}
                 maxZoom={10}
                 style={{ height: '100%', width: '100%' }}
@@ -260,6 +274,12 @@ export function MapExplorerPage() {
                     />
                   ))}
 
+                {showEarthLayer && kazakhstan.map((k, i) => (
+                  <CircleMarker key={k.name} center={[k.lat, k.lon]} radius={7}
+                    pathOptions={{ color: '#fff', weight: 2, fillColor: '#6937bb', fillOpacity: 1 }}>
+                    <Popup>#{i + 1} {k.name} · relief {k.relief} m · distance {k.distance}</Popup>
+                  </CircleMarker>
+                ))}
                 {showEarthLayer &&
                   filteredEarth.map((cand) => (
                     <CircleMarker
@@ -427,6 +447,44 @@ export function MapExplorerPage() {
       </div>
 
       {/* Planetary Separability Notice */}
+      {viewMode !== 'mars' && (
+        <Card className="p-4 space-y-3">
+          <h2 className="font-bold">Kazakhstan · terrain shortlist</h2>
+          <p className="text-xs">Select a site name to zoom and read its field notes. Lower distance means a closer
+            terrain match within 261 Utopia Basin samples. This separate comparison uses no percentile
+            filter and does not establish geological or operational suitability.</p>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs whitespace-nowrap">
+              <thead><tr><th>Earth site</th><th>Relief (m)</th><th>Mean KNN distance</th><th>Nearest Mars patch (fine scale)</th></tr></thead>
+              <tbody>{kazakhstan.map((k, i) => (
+                <tr key={k.name} className={site === i ? 'bg-violet-100' : 'border-t'}>
+                  <td><button type="button" className="py-2 text-violet-800 underline" onClick={() => {
+                    setShowEarthLayer(true)
+                    setSite(i)
+                  }}>{i + 1}. {k.name}</button></td>
+                  <td>{k.relief}</td><td>{k.distance.toFixed(4)}</td>
+                  <td>{k.mars[0]}°N, {k.mars[1]}°E</td>
+                </tr>
+              ))}</tbody>
+            </table>
+          </div>
+          {focus && (
+            <section aria-live="polite" className="space-y-2 border-l-4 border-violet-700 bg-violet-50 p-3 text-xs leading-relaxed">
+              <h3 className="font-bold">{site === null ? 'Top candidate' : 'Selected site'} · {focus.name}</h3>
+              <p>At the finest scale, the nearest Mars patch ({focus.mars[0]}°N, {focus.mars[1]}°E)
+                differs least in <strong>{focus.closest}</strong> and most in <strong>{focus.largestGap}</strong>.
+                The table ranks sites across all three scales.</p>
+              <p><strong>Possible field study · </strong>{fieldNotes[focus.name]}</p>
+              <p>Earth fieldwork cannot reproduce Mars’s lower gravity or thin atmosphere.
+                The 463 m grid cannot establish landing safety.{' '}
+                <a href="https://science.nasa.gov/mars/facts/" className="underline">NASA Mars facts</a>
+              </p>
+            </section>
+          )}
+          <button type="button" className="text-xs underline" onClick={() => setSite(null)}>Reset Earth view</button>
+        </Card>
+      )}
+
       <div className="flex items-start gap-3 p-4 bg-[#EEEDE8] border-2 border-[#0D0D0D] shadow-[3px_3px_0_#0D0D0D] text-xs text-[#0D0D0D] leading-relaxed">
         <Info size={16} className="text-[#2563EB] shrink-0 mt-0.5" />
         <div>

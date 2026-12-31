@@ -20,6 +20,8 @@ const HEALTH_DATA = loadJson('health.json')
 const MODELS_DATA = loadJson('models.json')
 const DATASETS_DATA = loadJson('datasets.json')
 const CANDIDATES_DATA = loadJson('candidates.json')
+const GEOPHYSICS_DATA = loadJson('geophysics.json')
+const GEOPHYSICS_MEASUREMENTS_DATA = loadJson('geophysics_measurements.json')
 
 export default async function handler(req, res) {
   // CORS headers
@@ -79,6 +81,14 @@ export default async function handler(req, res) {
     return res.status(200).json(DATASETS_DATA)
   }
 
+  // 3.1. Public geophysical source catalogue
+  if (parsedPath.endsWith('/geophysics/sources')) {
+    return res.status(200).json(GEOPHYSICS_DATA)
+  }
+  if (parsedPath.endsWith('/geophysics/measurements')) {
+    return res.status(200).json(GEOPHYSICS_MEASUREMENTS_DATA)
+  }
+
   // 4. Create Analysis (POST)
   if (parsedPath.endsWith('/analyses') && req.method === 'POST') {
     return res.status(202).json({
@@ -122,6 +132,6 @@ export default async function handler(req, res) {
 
   return res.status(200).json({
     message: 'Mars Analog Platform API (Serverless Engine)',
-    routes: ['/api/v1/health', '/api/v1/models', '/api/v1/datasets', '/api/v1/analyses', '/api/v1/candidates'],
+    routes: ['/api/v1/health', '/api/v1/models', '/api/v1/datasets', '/api/v1/geophysics/sources', '/api/v1/geophysics/measurements', '/api/v1/analyses', '/api/v1/candidates'],
   })
 }

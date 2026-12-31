@@ -187,6 +187,8 @@ To update the KNN terrain retrieval model:
 | `GET` | `/models` | List all registered model versions and dynamic features |
 | `GET` | `/models/{id}` | Get model version metadata and feature specifications |
 | `GET` | `/datasets` | Catalog of Earth and Mars terrain datasets |
+| `GET` | `/geophysics/sources` | Public field-data source catalogue, measured parameters, and comparison limits |
+| `GET` | `/geophysics/measurements` | Validated MAVEN samples and traceable derived summaries |
 | `POST` | `/analyses` | Submit a new analysis run (scales, K, model) |
 | `POST` | `/analyses/upload` | Upload an Earth DEM GeoTIFF for live inference |
 | `GET` | `/analyses/{run_id}` | Poll execution status of an analysis run |
@@ -216,3 +218,34 @@ Each Earth and Mars patch is characterized by 10 statistical and spatial feature
 ## 📜 Scientific Disclaimer
 
 Mars Analog Intelligence is designed for planetary geomorphology research and field analogue selection. **Similarity percentiles reflect relative proximity in a mathematical feature space**, not biological suitability, radiation safety, water presence, or rover trafficability.
+
+## Electromagnetic and electric-field context (Phase 1)
+
+The Field Context dashboard catalogs public observation products for environmental context. The 10-feature terrain KNN model is unchanged; field measurements are not inferred from elevation and are not included in its scores.
+
+| Body | Source / instrument | Candidate measurements | Public archive |
+|---|---|---|---|
+| Earth | NASA MMS FIELDS / FGM | Magnetic vector components and magnitude (nT) | [MMS public archive](https://cdaweb.gsfc.nasa.gov/pub/data/mms/) |
+| Earth | NASA MMS FIELDS / EDP | Electric-field components (mV/m) | [MMS public archive](https://cdaweb.gsfc.nasa.gov/pub/data/mms/) |
+| Mars | MAVEN MAG | Orbital magnetic-field vectors (nT) | [MAVEN MAG Level 2](https://lasp.colorado.edu/maven/sdc/public/data/sci/mag/l2/) |
+| Mars | MAVEN LPW / WE12 | Electric-field wave spectral power density (V²/m²/Hz) | [MAVEN LPW Level 2](https://lasp.colorado.edu/maven/sdc/public/data/sci/lpw/l2/) |
+| Mars | MAVEN LPW / mrgscpot | Spacecraft potential (V), with product quality flags | [MAVEN LPW Level 2](https://lasp.colorado.edu/maven/sdc/public/data/sci/lpw/l2/) |
+
+The dashboard includes a one-day MAVEN sample for 2015-09-01 UTC. It plots hourly means of the magnetic-field magnitude derived from measured Bx, By, and Bz, plus hourly means of the LPW spacecraft-potential values whose quality flags are greater than 50. Summary statistics and hourly means are derived attributes; the measurement cards identify their source parameters and processing. The MAG sample's MD5 is checked against its PDS label; the LPW CDF is identified with a locally computed SHA-256 digest.
+
+These are spacecraft observations, not co-located measurements of Earth and Mars analog sites. The spacecraft-potential product is not a Mars surface potential, and the MAG vector is not a surface susceptibility measurement. The orbital chart compares sample means by UTC hour on 2015-09-01. Different orbits, plasma conditions and sampling rates prevent interpreting differences as site similarity. After MAVEN ingestion, download [mms1_fgm_srvy_l2_20150901_v4.18.0.cdf](https://lasp.colorado.edu/mms/sdc/public/files/api/v1/download/science?file=mms1_fgm_srvy_l2_20150901_v4.18.0.cdf) and run `python backend/scripts/ingest_mms.py mms1_fgm_srvy_l2_20150901_v4.18.0.cdf` from this directory. The raw mission files are not included; use `backend/scripts/ingest_geophysics_measurements.py` to regenerate the compact summaries from the linked products. None of these measurements or derived attributes are part of the existing 10-feature terrain model.
+
+## Kazakhstan terrain shortlist
+
+From this directory run `python backend/scripts/kazakhstan.py /tmp/kz-cache > frontend/src/features/map-explorer/kazakhstan.ts` with the backend dependencies.
+The script downloads [Copernicus DEM GLO-30](https://registry.opendata.aws/copernicus-dem/) surface heights and [NASA MGS MOLA MEGDR](https://pds-geosciences.wustl.edu/mgs/mgs-m-mola-5-megdr-l3-v1/mgsl_300x/meg128/megt88n090hb.lbl) topography. Contains modified Copernicus DEM data (2026 processing), provided under the Copernicus DEM licence.
+
+Approximate study centers: [Bokty](https://kazakhstan.travel/en/attractions/297), [Kyzylkup](https://kazakhstan.travel/ru/attractions/324), [Torysh](https://kazakhstan.travel/en/attractions/325), [Bozzhyra](https://kazakhstan.travel/en/attractions/326), [Tuzbair](https://mapcarta.com/13561482), [Charyn](https://mapcarta.com/Charyn_Canyon).
+Each window covers about 14.8 km across, not an individual rock or formation.
+We reuse the ten terrain features on 32×32 grids at approximately 463 m spacing and Gaussian scales 1, 2 and 4. Earth cells use local projected averages. Mars columns are grouped by latitude to approximate square pixels. The separate reference grid covers 56–64°N, 91–119°E at whole degrees. At each scale we standardize log1p features using those 261 Mars patches, then average distances to five nearest neighbors across scales. Only the fine-scale closest neighbor is listed. Distances are unitless and only rank these candidates against this sample. No mineral composition, biosignature or site safety is inferred.
+
+### Reading the field notes
+
+Map Explorer initially explains the highest-ranked site. Select any site name to inspect it.
+The smallest and largest absolute differences across ten standardized features refer to the single closest Mars patch at the finest scale. Even the smallest difference can be large. The overall ranking still averages five neighbors at each of three scales.
+The study suggestions use the site descriptions linked above. They are hypotheses for fieldwork. The model cannot establish mineral composition, safe landing zones or equivalent [Martian environmental conditions](https://science.nasa.gov/mars/facts/).

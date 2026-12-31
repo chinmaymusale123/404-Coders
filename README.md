@@ -13,6 +13,7 @@ The repository includes a React and TypeScript dashboard, a FastAPI inference se
 - Upload an Earth GeoTIFF for live DEM analysis
 - Export completed analysis results as CSV or GeoJSON
 - View model performance and dataset methodology
+- Browse NASA field archives and validated MAVEN measurements as separate environmental context
 
 ## Technology
 
@@ -114,6 +115,8 @@ The FastAPI service exposes the following main endpoints:
 | `GET` | `/api/v1/health` | Backend and model health |
 | `GET` | `/api/v1/models` | Available model versions |
 | `GET` | `/api/v1/datasets` | Earth and Mars dataset catalog |
+| `GET` | `/api/v1/geophysics/sources` | Public field-observation sources and comparison limits |
+| `GET` | `/api/v1/geophysics/measurements` | Validated MAVEN field samples and traceable derived summaries |
 | `POST` | `/api/v1/analyses` | Start an analysis |
 | `POST` | `/api/v1/analyses/upload` | Upload a GeoTIFF and score it |
 | `GET` | `/api/v1/analyses/{run_id}` | Read analysis status |
@@ -121,6 +124,10 @@ The FastAPI service exposes the following main endpoints:
 | `GET` | `/api/v1/candidates/{candidate_id}` | Read candidate details |
 | `GET` | `/api/v1/analyses/{run_id}/export?format=csv` | Export CSV results |
 | `GET` | `/api/v1/analyses/{run_id}/export?format=geojson` | Export GeoJSON results |
+
+### Field measurements
+
+The Field Context dashboard shows a real, one-day MAVEN sample: magnetic-field magnitude derived from calibrated Bx/By/Bz vectors, and direct LPW spacecraft-potential values filtered by the instrument product's quality flag. Hourly means and summary statistics are derived attributes and remain separate from the 10-feature terrain model. These are orbital measurements, not readings at Earth analog sites or Mars surface sites, so no Earth–Mars field score is reported.
 
 ## Vercel deployment
 
