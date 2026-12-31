@@ -188,6 +188,7 @@ To update the KNN terrain retrieval model:
 | `GET` | `/models/{id}` | Get model version metadata and feature specifications |
 | `GET` | `/datasets` | Catalog of Earth and Mars terrain datasets |
 | `GET` | `/geophysics/sources` | Public field-data source catalogue, measured parameters, and comparison limits |
+| `GET` | `/geophysics/measurements` | Validated MAVEN samples and traceable derived summaries |
 | `POST` | `/analyses` | Submit a new analysis run (scales, K, model) |
 | `POST` | `/analyses/upload` | Upload an Earth DEM GeoTIFF for live inference |
 | `GET` | `/analyses/{run_id}` | Poll execution status of an analysis run |
@@ -228,5 +229,8 @@ The Field Context dashboard catalogs public observation products for environment
 | Earth | NASA MMS FIELDS / EDP | Electric-field components (mV/m) | [MMS public archive](https://cdaweb.gsfc.nasa.gov/pub/data/mms/) |
 | Mars | MAVEN MAG | Orbital magnetic-field vectors (nT) | [MAVEN MAG Level 2](https://lasp.colorado.edu/maven/sdc/public/data/sci/mag/l2/) |
 | Mars | MAVEN LPW / WE12 | Electric-field wave spectral power density (V²/m²/Hz) | [MAVEN LPW Level 2](https://lasp.colorado.edu/maven/sdc/public/data/sci/lpw/l2/) |
+| Mars | MAVEN LPW / mrgscpot | Spacecraft potential (V), with product quality flags | [MAVEN LPW Level 2](https://lasp.colorado.edu/maven/sdc/public/data/sci/lpw/l2/) |
 
-These are spacecraft observations from different environments and mission geometries, not co-located measurements of Earth and Mars analog sites. Comparisons require compatible products, units, coordinate frames, observing regimes, and coverage. The repository currently contains no locally ingested field observations, so the dashboard shows source metadata only and reports no numerical results. No directly comparable surface electrostatic-potential data is currently identified. LPW wave spectral density is not static electrostatic potential, and MAVEN magnetic field is not a surface susceptibility measurement.
+The dashboard includes a one-day MAVEN sample for 2015-09-01 UTC. It plots hourly means of the magnetic-field magnitude derived from measured Bx, By, and Bz, plus hourly means of the LPW spacecraft-potential values whose quality flags are greater than 50. Summary statistics and hourly means are derived attributes; the measurement cards identify their source parameters and processing. The MAG sample's MD5 is checked against its PDS label; the LPW CDF is identified with a locally computed SHA-256 digest.
+
+These are spacecraft observations, not co-located measurements of Earth and Mars analog sites. The spacecraft-potential product is not a Mars surface potential, and the MAG vector is not a surface susceptibility measurement. Earth products remain archive-only, so the dashboard does not calculate an Earth–Mars field score. The raw mission files are not included; use `backend/scripts/ingest_geophysics_measurements.py` to regenerate the compact summaries from the linked products. None of these measurements or derived attributes are part of the existing 10-feature terrain model.
