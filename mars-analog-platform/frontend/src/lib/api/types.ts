@@ -94,7 +94,7 @@ export interface GeophysicalSource {
 export interface GeophysicalMeasurement {
   measurement_id: string
   source_id: string
-  planet: 'Mars'
+  planet: 'Earth' | 'Mars'
   modality: 'magnetic' | 'electric'
   measurement: string
   measurement_basis: 'direct_measurement' | 'derived_attribute'

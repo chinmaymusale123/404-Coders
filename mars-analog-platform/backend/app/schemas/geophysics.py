@@ -34,7 +34,7 @@ class MeasurementPoint(BaseModel):
 class GeophysicalMeasurement(BaseModel):
     measurement_id: str
     source_id: str
-    planet: Literal["Mars"]
+    planet: Literal["Earth", "Mars"]
     modality: Literal["magnetic", "electric"]
     measurement: str
     measurement_basis: Literal["direct_measurement", "derived_attribute"]

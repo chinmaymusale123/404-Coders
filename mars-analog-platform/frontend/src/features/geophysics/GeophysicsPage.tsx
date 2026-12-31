@@ -72,7 +72,7 @@ function MeasurementCard({ measurement }: { measurement: GeophysicalMeasurement 
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <span className="text-[9px] uppercase tracking-widest font-bold text-[#6B7280]">
-            MAVEN · {measurement.modality} · {measurement.interval_start.slice(0, 10)} UTC
+            {measurement.planet === 'Earth' ? 'MMS-1' : 'MAVEN'} · {measurement.modality} · {measurement.interval_start.slice(0, 10)} UTC
           </span>
           <h2 className="mt-1 text-sm font-black uppercase">
             {measurement.measurement} <span className="normal-case">({measurement.units})</span>
@@ -161,6 +161,35 @@ function MeasurementCard({ measurement }: { measurement: GeophysicalMeasurement 
   )
 }
 
+function MagneticChart({ rows }: { rows: GeophysicalMeasurement[] }) {
+  const earth = rows.find(r => r.source_id === 'earth_mms_fields')
+  const mars = rows.find(r => r.source_id === 'mars_maven_mag')
+  if (!earth || !mars || earth.units !== 'nT' || mars.units !== 'nT') return null
+  const date = earth.interval_start.slice(0, 10)
+  if (date !== mars.interval_start.slice(0, 10)) return null
+  const series = Array.from({ length: 24 }, (_, i) => {
+    const hour = String(i).padStart(2, '0') + ':00'
+    const mean = (r: GeophysicalMeasurement) => r.hourly_averages.find(p => p.hour_utc === hour)?.value ?? null
+    return { hour, Earth: mean(earth), Mars: mean(mars) }
+  })
+  return (
+    <Card className="p-4">
+      <h2 className="font-bold">Hourly magnetic magnitude · nT · {date} UTC</h2>
+      <p className="text-xs my-2"><span className="text-blue-700">Earth (MMS-1)</span> / <span className="text-red-700">Mars (MAVEN)</span> · logarithmic scale</p>
+      <ResponsiveContainer width="100%" height={250}>
+        <LineChart data={series}>
+          <CartesianGrid strokeDasharray="3 3" />
+          <XAxis dataKey="hour" interval={3} tick={{ fontSize: 10 }} />
+          <YAxis scale="log" domain={['auto', 'auto']} tick={{ fontSize: 10 }} />
+          <Tooltip />
+          <Line dataKey="Earth" stroke="#1d4ed8" strokeWidth={2} />
+          <Line dataKey="Mars" stroke="#b91c1c" strokeDasharray="6 3" strokeWidth={2} />
+        </LineChart>
+      </ResponsiveContainer>
+    </Card>
+  )
+}
+
 export default function GeophysicsPage() {
   const { data: sources, isLoading, isError } = useGeophysicalSources()
   const {
@@ -180,10 +209,9 @@ export default function GeophysicsPage() {
       <Card className="flex items-start gap-3 p-4 bg-[#FEF9C3]">
         <AlertTriangle size={18} className="mt-0.5 shrink-0 text-[#854D0E]" />
         <div className="text-xs leading-relaxed">
-          <strong className="uppercase">Orbital samples loaded; site comparison is not yet possible.</strong>{' '}
-          The charts show validated MAVEN observations from one day. There is no locally loaded Earth sample,
-          so no Earth–Mars field score is reported. The spacecraft readings are not measurements at a Mars
-          surface site or an Earth analog, and none of these attributes affect the existing 10-feature terrain score.
+          These spacecraft sampled different orbits and plasma conditions. Hourly means reflect each
+          instrument’s sampling rate. They do not measure surface fields or affect terrain scores.
+          MAVEN spacecraft potential has no equivalent Earth sample here.
         </div>
       </Card>
 
@@ -204,6 +232,7 @@ export default function GeophysicsPage() {
       )}
       {measurements && measurements.length > 0 && (
         <div className="space-y-4">
+          <MagneticChart rows={measurements} />
           {measurements.map((measurement) => (
             <MeasurementCard key={measurement.measurement_id} measurement={measurement} />
           ))}

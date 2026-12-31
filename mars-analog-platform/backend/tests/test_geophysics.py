@@ -35,8 +35,12 @@ async def test_maven_measurements_distinguish_derived_and_direct_attributes():
 
     assert response.status_code == 200
     measurements = {item["source_id"]: item for item in response.json()}
-    assert set(measurements) == {"mars_maven_mag", "mars_maven_sc_potential"}
+    assert set(measurements) == {"earth_mms_fields", "mars_maven_mag", "mars_maven_sc_potential"}
 
+    earth = measurements["earth_mms_fields"]
+    assert earth["planet"] == "Earth" and earth["units"] == "nT"
+    assert len(earth["hourly_averages"]) == 24
+    assert sum(p["sample_count"] for p in earth["hourly_averages"]) == 1082182
     magnetic = measurements["mars_maven_mag"]
     assert magnetic["measurement_basis"] == "derived_attribute"
     assert magnetic["source_parameters"] == ["Bx", "By", "Bz"]
@@ -61,4 +65,4 @@ async def test_geophysical_catalogue_marks_only_ingested_sources_as_loaded():
 
     assert response.status_code == 200
     loaded = {item["source_id"] for item in response.json() if item["data_status"] == "sample_loaded"}
-    assert loaded == {"mars_maven_mag", "mars_maven_sc_potential"}
+    assert loaded == {"earth_mms_fields", "mars_maven_mag", "mars_maven_sc_potential"}

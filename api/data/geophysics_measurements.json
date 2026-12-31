@@ -310,5 +310,162 @@
     "checksum_origin": "computed locally",
     "source_checksum": "20bc5cc323d3c6a3df7e394eeb247d3e5dd0e976b59c17bc5f8fe1e09c5e29df",
     "interpretation_note": "Spacecraft potential describes the LPW instrument environment. It is not Mars surface potential or a static surface electric field."
+  },
+  {
+    "measurement_id": "mms1-fgm-magnitude-2015-09-01",
+    "source_id": "earth_mms_fields",
+    "planet": "Earth",
+    "modality": "magnetic",
+    "measurement": "Magnetic-field magnitude",
+    "measurement_basis": "derived_attribute",
+    "source_parameters": [
+      "Bx",
+      "By",
+      "Bz"
+    ],
+    "derivation": "Vector magnitude sqrt(Bx² + By² + Bz²), checked against Btotal.",
+    "units": "nT",
+    "data_product": "MMS-1 FGM survey Level 2",
+    "product_file": "mms1_fgm_srvy_l2_20150901_v4.18.0.cdf",
+    "product_url": "https://lasp.colorado.edu/mms/sdc/public/files/api/v1/download/science?file=mms1_fgm_srvy_l2_20150901_v4.18.0.cdf",
+    "interval_start": "2015-09-01T00:00:12.762428276Z",
+    "interval_end": "2015-09-01T23:59:59.923512050Z",
+    "coordinate_frame": "GSE",
+    "aggregation": "Hourly UTC sample means at native cadence.",
+    "quality_filter": "Flag 0, finite in-range records, unique UTC times on 2015-09-01.",
+    "sample_count": 1082182,
+    "hourly_averages": [
+      {
+        "hour_utc": "00:00",
+        "value": 61.904672,
+        "sample_count": 28698
+      },
+      {
+        "hour_utc": "01:00",
+        "value": 93.829694,
+        "sample_count": 28800
+      },
+      {
+        "hour_utc": "02:00",
+        "value": 169.007445,
+        "sample_count": 28799
+      },
+      {
+        "hour_utc": "03:00",
+        "value": 466.901797,
+        "sample_count": 28791
+      },
+      {
+        "hour_utc": "04:00",
+        "value": 2963.818884,
+        "sample_count": 21379
+      },
+      {
+        "hour_utc": "05:00",
+        "value": 3693.420465,
+        "sample_count": 23266
+      },
+      {
+        "hour_utc": "06:00",
+        "value": 417.340809,
+        "sample_count": 28791
+      },
+      {
+        "hour_utc": "07:00",
+        "value": 162.227328,
+        "sample_count": 28800
+      },
+      {
+        "hour_utc": "08:00",
+        "value": 93.933812,
+        "sample_count": 28799
+      },
+      {
+        "hour_utc": "09:00",
+        "value": 63.175701,
+        "sample_count": 32885
+      },
+      {
+        "hour_utc": "10:00",
+        "value": 41.848601,
+        "sample_count": 57600
+      },
+      {
+        "hour_utc": "11:00",
+        "value": 33.903833,
+        "sample_count": 57599
+      },
+      {
+        "hour_utc": "12:00",
+        "value": 30.483784,
+        "sample_count": 57599
+      },
+      {
+        "hour_utc": "13:00",
+        "value": 27.217959,
+        "sample_count": 57600
+      },
+      {
+        "hour_utc": "14:00",
+        "value": 25.484094,
+        "sample_count": 57599
+      },
+      {
+        "hour_utc": "15:00",
+        "value": 22.740123,
+        "sample_count": 57599
+      },
+      {
+        "hour_utc": "16:00",
+        "value": 22.853854,
+        "sample_count": 57600
+      },
+      {
+        "hour_utc": "17:00",
+        "value": 21.637182,
+        "sample_count": 57599
+      },
+      {
+        "hour_utc": "18:00",
+        "value": 23.299833,
+        "sample_count": 57599
+      },
+      {
+        "hour_utc": "19:00",
+        "value": 20.806502,
+        "sample_count": 57599
+      },
+      {
+        "hour_utc": "20:00",
+        "value": 19.74033,
+        "sample_count": 57600
+      },
+      {
+        "hour_utc": "21:00",
+        "value": 22.71624,
+        "sample_count": 57599
+      },
+      {
+        "hour_utc": "22:00",
+        "value": 34.798567,
+        "sample_count": 57599
+      },
+      {
+        "hour_utc": "23:00",
+        "value": 45.431528,
+        "sample_count": 54383
+      }
+    ],
+    "summary": {
+      "mean": 199.6355890082752,
+      "median": 30.256779980362637,
+      "minimum": 12.108983314600243,
+      "maximum": 13485.607074801772,
+      "sample_count": 1082182
+    },
+    "checksum_algorithm": "SHA-256",
+    "checksum_origin": "computed locally",
+    "source_checksum": "5498f12d2b447d531a7deb8e2a661a86c0849273ca1afc74d7a5fbf9486aa345",
+    "interpretation_note": "Local field at MMS-1, not a surface measurement."
   }
 ]
