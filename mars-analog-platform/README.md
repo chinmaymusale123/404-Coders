@@ -243,3 +243,9 @@ The script downloads [Copernicus DEM GLO-30](https://registry.opendata.aws/coper
 Approximate study centers: [Bokty](https://kazakhstan.travel/en/attractions/297), [Kyzylkup](https://kazakhstan.travel/ru/attractions/324), [Torysh](https://kazakhstan.travel/en/attractions/325), [Bozzhyra](https://kazakhstan.travel/en/attractions/326), [Tuzbair](https://mapcarta.com/13561482), [Charyn](https://mapcarta.com/Charyn_Canyon).
 Each window covers about 14.8 km across, not an individual rock or formation.
 We reuse the ten terrain features on 32×32 grids at approximately 463 m spacing and Gaussian scales 1, 2 and 4. Earth cells use local projected averages. Mars columns are grouped by latitude to approximate square pixels. The separate reference grid covers 56–64°N, 91–119°E at whole degrees. At each scale we standardize log1p features using those 261 Mars patches, then average distances to five nearest neighbors across scales. Only the fine-scale closest neighbor is listed. Distances are unitless and only rank these candidates against this sample. No mineral composition, biosignature or site safety is inferred.
+
+### Reading the field notes
+
+Map Explorer initially explains the highest-ranked site. Select any site name to inspect it.
+The smallest and largest absolute differences across ten standardized features refer to the single closest Mars patch at the finest scale. Even the smallest difference can be large. The overall ranking still averages five neighbors at each of three scales.
+The study suggestions use the site descriptions linked above. They are hypotheses for fieldwork. The model cannot establish mineral composition, safe landing zones or equivalent [Martian environmental conditions](https://science.nasa.gov/mars/facts/).

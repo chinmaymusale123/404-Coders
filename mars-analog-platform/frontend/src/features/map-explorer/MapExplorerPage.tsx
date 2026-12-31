@@ -121,6 +121,16 @@ const MARS_REGIONS: MarsRegionData[] = [
   },
 ]
 
+// Field-study ideas are independent of the elevation-based ranking.
+const fieldNotes: Record<string, string> = {
+  'Bokty Mountain': 'Use the isolated mountain as a landmark for rover navigation. Check local obstacles with finer imagery.',
+  Kyzylkup: 'The layered hills could support astronaut training in tracing rock layers. Elevation alone cannot identify minerals.',
+  Torysh: 'The spherical rocks offer a target for rover obstacle detection. Individual rocks are too small for this grid.',
+  'Sor Tuzbair': 'The salt flat could support landing-camera tests over low-contrast ground. The model cannot assess crust strength.',
+  'Charyn Canyon': 'Canyon walls could help crews practice route planning with blocked sightlines. The match does not imply the same erosion history.',
+  Bozzhyra: 'The cliffs could help test how mapping software flags steep edges. A coarse grid can smooth over abrupt drops.',
+}
+
 export function MapExplorerPage() {
   const [site, setSite] = useState<number | null>(null)
   const [viewMode, setViewMode] = useState<'both' | 'earth' | 'mars'>('both')
@@ -132,6 +142,7 @@ export function MapExplorerPage() {
   const filteredEarth = EARTH_CANDIDATES.filter((c) => c.score >= scoreThreshold)
   const marsTileUrl = (import.meta as any).env?.VITE_MARS_TILE_URL || null
 
+  const focus = kazakhstan[site ?? 0]
   return (
     <div className="max-w-7xl mx-auto space-y-6 font-mono">
       <PageHeader
@@ -439,7 +450,7 @@ export function MapExplorerPage() {
       {viewMode !== 'mars' && (
         <Card className="p-4 space-y-3">
           <h2 className="font-bold">Kazakhstan · terrain shortlist</h2>
-          <p className="text-xs">Select a purple marker’s site to zoom. Lower distance means a closer
+          <p className="text-xs">Select a site name to zoom and read its field notes. Lower distance means a closer
             terrain match within 261 Utopia Basin samples. This separate comparison uses no percentile
             filter and does not establish geological or operational suitability.</p>
           <div className="overflow-x-auto">
@@ -457,6 +468,19 @@ export function MapExplorerPage() {
               ))}</tbody>
             </table>
           </div>
+          {focus && (
+            <section aria-live="polite" className="space-y-2 border-l-4 border-violet-700 bg-violet-50 p-3 text-xs leading-relaxed">
+              <h3 className="font-bold">{site === null ? 'Top candidate' : 'Selected site'} · {focus.name}</h3>
+              <p>At the finest scale, the nearest Mars patch ({focus.mars[0]}°N, {focus.mars[1]}°E)
+                differs least in <strong>{focus.closest}</strong> and most in <strong>{focus.largestGap}</strong>.
+                The table ranks sites across all three scales.</p>
+              <p><strong>Possible field study · </strong>{fieldNotes[focus.name]}</p>
+              <p>Earth fieldwork cannot reproduce Mars’s lower gravity or thin atmosphere.
+                The 463 m grid cannot establish landing safety.{' '}
+                <a href="https://science.nasa.gov/mars/facts/" className="underline">NASA Mars facts</a>
+              </p>
+            </section>
+          )}
           <button type="button" className="text-xs underline" onClick={() => setSite(null)}>Reset Earth view</button>
         </Card>
       )}

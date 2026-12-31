@@ -77,7 +77,14 @@ for i in range(3):
     distance += d.mean(axis=1)/3
     if i == 0:
         nearest = ix[:, 0]
+        # Compare standardized values at the finest smoothing scale only.
+        gaps = np.abs(scaler.transform(Y[:, i]) - scaler.transform(X[nearest, i]))
+        labels = ["relief", "elevation variability", "roughness", "median slope",
+                  "90th percentile slope", "99th percentile slope", "curvature variability",
+                  "texture contrast", "texture uniformity", "texture energy"]
+        assert gaps.shape[1] == len(labels)
 rows = [dict(name=name, lat=lat, lon=lon, relief=round(float(np.ptp(grids[j]))),
+             closest=labels[gaps[j].argmin()], largestGap=labels[gaps[j].argmax()],
              distance=round(float(distance[j]), 4), mars=coords[nearest[j]])
         for j, (name, lat, lon) in enumerate(sites)]
 rows.sort(key=lambda row: row["distance"])
