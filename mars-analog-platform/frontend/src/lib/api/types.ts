@@ -76,3 +76,17 @@ export interface HealthStatus {
   model: string
   model_version: string
 }
+
+export interface GeophysicalSource {
+  source_id: string
+  planet: 'Earth' | 'Mars'
+  modality: 'magnetic' | 'electric'
+  dataset: string
+  instrument: string
+  data_product: string
+  measured_parameters: string[]
+  units: string[]
+  archive_url: string
+  data_status: 'archive_available' | 'reference_model'
+  comparison_note: string
+}
