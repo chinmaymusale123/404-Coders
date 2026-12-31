@@ -8,6 +8,7 @@ import type {
   AnalysisRunRequest,
   CandidateResult,
   GeophysicalSource,
+  GeophysicalMeasurement,
 } from './types'
 
 export function useHealth() {
@@ -56,6 +57,16 @@ export function useGeophysicalSources() {
     queryKey: ['geophysics', 'sources'],
     queryFn: async () => {
       const res = await apiClient.get<GeophysicalSource[]>('/geophysics/sources')
+      return res.data
+    },
+  })
+}
+
+export function useGeophysicalMeasurements() {
+  return useQuery<GeophysicalMeasurement[]>({
+    queryKey: ['geophysics', 'measurements'],
+    queryFn: async () => {
+      const res = await apiClient.get<GeophysicalMeasurement[]>('/geophysics/measurements')
       return res.data
     },
   })

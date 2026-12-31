@@ -1,8 +1,21 @@
-import { AlertTriangle, ExternalLink, Loader2 } from 'lucide-react'
+import {
+  AlertTriangle,
+  ExternalLink,
+  Loader2,
+} from 'lucide-react'
+import {
+  CartesianGrid,
+  Line,
+  LineChart,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from 'recharts'
 import { Card } from '../../components/ui/Card'
 import { PageHeader } from '../../components/ui/PageHeader'
-import { useGeophysicalSources } from '../../lib/api/hooks'
-import type { GeophysicalSource } from '../../lib/api/types'
+import { useGeophysicalMeasurements, useGeophysicalSources } from '../../lib/api/hooks'
+import type { GeophysicalMeasurement, GeophysicalSource } from '../../lib/api/types'
 
 function SourceCard({ source }: { source: GeophysicalSource }) {
   return (
@@ -10,12 +23,14 @@ function SourceCard({ source }: { source: GeophysicalSource }) {
       <div className="flex items-start justify-between gap-3">
         <div>
           <span className="text-[9px] uppercase tracking-widest font-bold text-[#2563EB]">
-            {source.planet} · {source.modality} field
+            {source.planet} · {source.modality} measurements
           </span>
           <h2 className="mt-1 text-sm font-black uppercase">{source.dataset}</h2>
         </div>
-        <span className="shrink-0 border border-[#0D0D0D] bg-[#FEF9C3] px-2 py-1 text-[9px] uppercase tracking-wide font-bold">
-          Archive only
+        <span className={`shrink-0 border border-[#0D0D0D] px-2 py-1 text-[9px] uppercase tracking-wide font-bold ${
+          source.data_status === 'sample_loaded' ? 'bg-[#DCFCE7]' : 'bg-[#FEF9C3]'
+        }`}>
+          {source.data_status === 'sample_loaded' ? 'Sample loaded' : 'Archive only'}
         </span>
       </div>
       <dl className="grid gap-3 text-xs sm:grid-cols-2">
@@ -49,37 +64,150 @@ function SourceCard({ source }: { source: GeophysicalSource }) {
   )
 }
 
+function MeasurementCard({ measurement }: { measurement: GeophysicalMeasurement }) {
+  const color = measurement.modality === 'magnetic' ? '#C11720' : '#2563EB'
+
+  return (
+    <Card className="space-y-5 p-5">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <span className="text-[9px] uppercase tracking-widest font-bold text-[#6B7280]">
+            MAVEN · {measurement.modality} · {measurement.interval_start.slice(0, 10)} UTC
+          </span>
+          <h2 className="mt-1 text-sm font-black uppercase">
+            {measurement.measurement} <span className="normal-case">({measurement.units})</span>
+          </h2>
+        </div>
+        <span className="border border-[#0D0D0D] bg-[#E0E7FF] px-2 py-1 text-[9px] uppercase tracking-wide font-bold">
+          {measurement.measurement_basis === 'derived_attribute'
+            ? 'Derived attribute'
+            : 'Direct instrument variable'}
+        </span>
+      </div>
+
+      <div className="grid grid-cols-2 gap-3 text-xs sm:grid-cols-4">
+        {[
+          ['Mean', measurement.summary.mean],
+          ['Median', measurement.summary.median],
+          ['Minimum', measurement.summary.minimum],
+          ['Maximum', measurement.summary.maximum],
+        ].map(([label, value]) => (
+          <div key={label} className="border border-[#E5E7EB] p-3">
+            <div className="text-[9px] uppercase tracking-widest text-[#6B7280] font-bold">{label}</div>
+            <div className="mt-1 font-black">{Number(value).toFixed(2)} {measurement.units}</div>
+          </div>
+        ))}
+      </div>
+
+      <div className="h-56 w-full" role="img" aria-label={`${measurement.measurement} hourly means`}>
+        <ResponsiveContainer width="100%" height="100%">
+          <LineChart data={measurement.hourly_averages} margin={{ top: 8, right: 12, bottom: 0, left: 4 }}>
+            <CartesianGrid stroke="#E5E7EB" strokeDasharray="3 3" vertical={false} />
+            <XAxis dataKey="hour_utc" interval={3} tick={{ fontSize: 9 }} />
+            <YAxis width={64} tick={{ fontSize: 9 }} />
+            <Tooltip
+              labelFormatter={(label) => `${label} UTC`}
+              formatter={(value) => [`${Number(value).toFixed(3)} ${measurement.units}`, 'Hourly mean']}
+            />
+            <Line
+              type="monotone"
+              dataKey="value"
+              name="Hourly mean"
+              stroke={color}
+              strokeWidth={2}
+              dot={false}
+              activeDot={{ r: 4 }}
+            />
+          </LineChart>
+        </ResponsiveContainer>
+      </div>
+
+      <dl className="grid gap-3 border-t border-[#E5E7EB] pt-4 text-xs sm:grid-cols-2">
+        <div>
+          <dt className="text-[9px] uppercase tracking-widest text-[#6B7280] font-bold">Retained records</dt>
+          <dd className="mt-1 font-bold">{measurement.sample_count.toLocaleString()}</dd>
+        </div>
+        <div>
+          <dt className="text-[9px] uppercase tracking-widest text-[#6B7280] font-bold">Coordinate frame</dt>
+          <dd className="mt-1 font-bold">{measurement.coordinate_frame ?? 'Not applicable'}</dd>
+        </div>
+        <div>
+          <dt className="text-[9px] uppercase tracking-widest text-[#6B7280] font-bold">Source parameters</dt>
+          <dd className="mt-1">{measurement.source_parameters.join(', ')}</dd>
+        </div>
+        <div>
+          <dt className="text-[9px] uppercase tracking-widest text-[#6B7280] font-bold">Quality handling</dt>
+          <dd className="mt-1">{measurement.quality_filter}</dd>
+        </div>
+      </dl>
+
+      <p className="text-xs leading-relaxed text-[#4B5563]">{measurement.derivation}</p>
+      <p className="text-xs leading-relaxed text-[#4B5563]">{measurement.interpretation_note}</p>
+      <div className="flex flex-wrap items-center justify-between gap-2 text-[10px] text-[#6B7280]">
+        <span className="break-all">
+          {measurement.product_file} · {measurement.checksum_algorithm} ({measurement.checksum_origin}): {measurement.source_checksum}
+        </span>
+        <span>{measurement.aggregation}</span>
+        <a
+          href={measurement.product_url}
+          target="_blank"
+          rel="noreferrer"
+          className="inline-flex items-center gap-1 font-bold text-[#2563EB] hover:underline"
+        >
+          View source product <ExternalLink size={11} />
+        </a>
+      </div>
+    </Card>
+  )
+}
+
 export default function GeophysicsPage() {
   const { data: sources, isLoading, isError } = useGeophysicalSources()
+  const {
+    data: measurements,
+    isLoading: measurementsLoading,
+    isError: measurementsError,
+  } = useGeophysicalMeasurements()
 
   return (
     <div className="max-w-6xl mx-auto space-y-6 font-mono">
       <PageHeader
         eyebrow="ENVIRONMENTAL CONTEXT"
         title="Electromagnetic & Electric Fields"
-        subtitle="Measured field products are listed separately from the terrain analog score. No field values are inferred from terrain."
+        subtitle="Source measurements and clearly labeled derived attributes are shown separately from the 10-feature terrain score."
       />
 
       <Card className="flex items-start gap-3 p-4 bg-[#FEF9C3]">
         <AlertTriangle size={18} className="mt-0.5 shrink-0 text-[#854D0E]" />
         <div className="text-xs leading-relaxed">
-          <strong className="uppercase">No field observations are loaded locally.</strong>{' '}
-          These links identify public archives; the dashboard does not report comparison values until
-          measured products have been ingested and harmonized. Magnetic measurements are not surface
-          susceptibility, and electric-field wave spectra are not electrostatic potential. None of
-          these fields affect the existing 10-feature terrain score.
+          <strong className="uppercase">Orbital samples loaded; site comparison is not yet possible.</strong>{' '}
+          The charts show validated MAVEN observations from one day. There is no locally loaded Earth sample,
+          so no Earth–Mars field score is reported. The spacecraft readings are not measurements at a Mars
+          surface site or an Earth analog, and none of these attributes affect the existing 10-feature terrain score.
         </div>
       </Card>
 
-      {isLoading && (
+      {(isLoading || measurementsLoading) && (
         <div className="flex items-center gap-2 text-xs font-bold uppercase">
-          <Loader2 className="animate-spin" size={16} /> Loading dataset sources
+          <Loader2 className="animate-spin" size={16} /> Loading field data
         </div>
       )}
       {isError && (
         <Card className="p-5 text-sm text-[#B91C1C]">
           Could not load the geophysical source catalogue.
         </Card>
+      )}
+      {measurementsError && (
+        <Card className="p-5 text-sm text-[#B91C1C]">
+          Could not load the validated measurement summaries.
+        </Card>
+      )}
+      {measurements && measurements.length > 0 && (
+        <div className="space-y-4">
+          {measurements.map((measurement) => (
+            <MeasurementCard key={measurement.measurement_id} measurement={measurement} />
+          ))}
+        </div>
       )}
       {sources && (
         <div className="grid gap-4 lg:grid-cols-2">
