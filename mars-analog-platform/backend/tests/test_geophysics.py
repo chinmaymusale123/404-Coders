@@ -26,3 +26,39 @@ async def test_geophysical_sources_do_not_change_terrain_model_features():
 
     assert response.status_code == 200
     assert all(len(model["features"]) == 10 for model in response.json())
+
+
+@pytest.mark.asyncio
+async def test_maven_measurements_distinguish_derived_and_direct_attributes():
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
+        response = await client.get("/api/v1/geophysics/measurements")
+
+    assert response.status_code == 200
+    measurements = {item["source_id"]: item for item in response.json()}
+    assert set(measurements) == {"mars_maven_mag", "mars_maven_sc_potential"}
+
+    magnetic = measurements["mars_maven_mag"]
+    assert magnetic["measurement_basis"] == "derived_attribute"
+    assert magnetic["source_parameters"] == ["Bx", "By", "Bz"]
+    assert "sqrt(Bx^2 + By^2 + Bz^2)" in magnetic["derivation"]
+    assert magnetic["sample_count"] == 86399
+    assert magnetic["summary"]["mean"] == pytest.approx(11.007572)
+    assert sum(point["sample_count"] for point in magnetic["hourly_averages"]) == 86399
+
+    potential = measurements["mars_maven_sc_potential"]
+    assert potential["measurement_basis"] == "direct_measurement"
+    assert potential["units"] == "V"
+    assert potential["sample_count"] == 2939
+    assert "greater than 50" in potential["quality_filter"]
+    assert potential["checksum_origin"] == "computed locally"
+    assert sum(point["sample_count"] for point in potential["hourly_averages"]) == 2939
+
+
+@pytest.mark.asyncio
+async def test_geophysical_catalogue_marks_only_ingested_sources_as_loaded():
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
+        response = await client.get("/api/v1/geophysics/sources")
+
+    assert response.status_code == 200
+    loaded = {item["source_id"] for item in response.json() if item["data_status"] == "sample_loaded"}
+    assert loaded == {"mars_maven_mag", "mars_maven_sc_potential"}

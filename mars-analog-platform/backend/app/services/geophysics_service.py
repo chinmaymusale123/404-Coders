@@ -1,4 +1,7 @@
-from app.schemas.geophysics import GeophysicalSource
+import json
+from pathlib import Path
+
+from app.schemas.geophysics import GeophysicalMeasurement, GeophysicalSource
 
 
 GEOPHYSICAL_SOURCES = [
@@ -44,7 +47,7 @@ GEOPHYSICAL_SOURCES = [
         measured_parameters=["Bx", "By", "Bz", "field magnitude"],
         units=["nT"],
         archive_url="https://lasp.colorado.edu/maven/sdc/public/data/sci/mag/l2/",
-        data_status="archive_available",
+        data_status="sample_loaded",
         comparison_note=(
             "Orbital in-situ measurements; these are not surface magnetic "
             "susceptibility values. Interpret with altitude, region, and coordinate frame."
@@ -69,9 +72,34 @@ GEOPHYSICAL_SOURCES = [
             "not be compared numerically with MMS electric-field components."
         ),
     ),
+    GeophysicalSource(
+        source_id="mars_maven_sc_potential",
+        planet="Mars",
+        modality="electric",
+        dataset="NASA Mars Atmosphere and Volatile EvolutioN (MAVEN)",
+        instrument="Langmuir Probe and Waves (LPW)",
+        data_product="Level 2 merged spacecraft potential (mrgscpot)",
+        measured_parameters=["spacecraft potential"],
+        units=["V"],
+        archive_url="https://lasp.colorado.edu/maven/sdc/public/data/sci/lpw/l2/",
+        data_status="sample_loaded",
+        comparison_note=(
+            "The validated sample is spacecraft potential, not Mars surface potential "
+            "or a static surface electric field. Only records with the product's "
+            "quality flag above 50 are included."
+        ),
+    ),
 ]
 
 
 def list_geophysical_sources() -> list[GeophysicalSource]:
     """Return source metadata; archive availability does not imply local ingestion."""
     return list(GEOPHYSICAL_SOURCES)
+
+
+def list_geophysical_measurements() -> list[GeophysicalMeasurement]:
+    """Return locally stored, source-validated measurement summaries."""
+    data_path = Path(__file__).resolve().parents[1] / "data" / "geophysics_measurements.json"
+    with data_path.open(encoding="utf-8") as data_file:
+        records = json.load(data_file)
+    return [GeophysicalMeasurement.model_validate(record) for record in records]
